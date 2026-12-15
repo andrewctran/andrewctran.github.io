@@ -87,7 +87,7 @@
   show: chrome
   // A post's own page gets the same contents panel as its vertebra.
   if "post" in note.at("tags", default: (:)) {
-    show: contents.with(levels: (2,))
+    show: contents.with(levels: (2,), title: note.title)
     doc
   } else {
     doc
