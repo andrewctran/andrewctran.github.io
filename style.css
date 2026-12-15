@@ -242,10 +242,14 @@ pre {
     font-family: var(--font) !important;
 }
 
-/* Sections inside a post get the space a new paragraph gets. */
+/* Sections inside a post get the space a new paragraph gets: on the post's
+   own page (`.post-body`) and on its minted copy (`.idea-page-body`). */
 .post-body h2,
 .post-body h3,
-.post-body h4 {
+.post-body h4,
+.idea-page-body h2,
+.idea-page-body h3,
+.idea-page-body h4 {
     margin-top: var(--paragraph-gap);
 }
 
