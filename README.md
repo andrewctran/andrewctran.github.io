@@ -67,7 +67,7 @@ Link to another page by its label, which is the file name without `.typ`. Rheo t
 
 Live examples of everything below are at `/design.html` (http://localhost:3000/design.html during `just dev`).
 
-**Type.** Every piece of text, titles and headings included, is `sans-serif` at 14px with a 1.4em line height. Hierarchy comes only from bold. Paragraphs after the first in a container get 1em of space above them.
+**Type.** Every piece of text, headings included, is `sans-serif` at 14px with a 1.4em line height, and hierarchy comes from bold. The one exception is a post's title, which is 20px (`--title-size`) on its own page, on one line with its permalink, tags and date. Paragraphs after the first in a container get 1em of space above them.
 
 **Color.**
 
@@ -127,6 +127,8 @@ A post is a file at the root of `content/`. It must not go in a subfolder, becau
 )
 #show: post.with(<writing-and-development-setup>)
 
+== Intro
+
 Opening paragraph.
 
 == Writing
@@ -135,7 +137,8 @@ Opening paragraph.
 ```
 
 - **`keywords`** are the post's topics. The homepage turns every topic into a filter pill, and the Atom feed uses them as categories. Every post is also tagged `post`.
-- **The post** is the Rookery note `idea:<name>`, published at `/ideas/<name>.html` (which the homepage links to) and at `/<name>.html` (which the feed links to). Both pages carry a contents panel listing the post's `==` sections.
+- **The post** is the Rookery note `idea:<name>`, published at `/ideas/<name>.html` (which the homepage links to) and at `/<name>.html` (which the feed links to). Both pages carry a contents panel listing the post's sections.
+- **Every `==` section becomes its own note**, laid out exactly like a section on weeknotes.drewtran.com: bracketed, with its permalink (`[idea:writing-and-development-setup-writing]`) beside its heading, at `/ideas/<name>-<heading>.html`. Open every post with `== Intro`, because text before the first `==` would become an untitled note with a name generated from its first words.
 - **The date** is what makes a page a post to the feed: the feed takes every page in the spine that sets one. The homepage and the style guide set none.
 
 **Drafts** live in `content/drafts/`, which is excluded from the HTML, PDF and EPUB spines, so a draft is never built or deployed. To publish one, move it up to `content/` and set its `date` to that day. The first post, `drafts/writing-and-development-setup.typ`, is waiting there as a skeleton.

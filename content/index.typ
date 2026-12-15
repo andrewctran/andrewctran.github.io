@@ -49,9 +49,6 @@
 
       #email
     ]
-    #side-box("Weeknotes")[
-      My weekly research journal is at #link("https://weeknotes.drewtran.com")[weeknotes.drewtran.com].
-    ]
     #side-box("Education")[
       #entity(role: "current")[Ph.D. Comparative Literature, #link("https://www.unc.edu")[University of North Carolina]]
       #entity(role: "2020")[M.A. East Asian Studies, #link("https://duke.edu")[Duke University]]

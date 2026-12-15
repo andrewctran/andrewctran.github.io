@@ -8,6 +8,8 @@
 )
 #show: post.with(<writing-and-development-setup>)
 
+== Intro
+
 == Writing
 
 == Development

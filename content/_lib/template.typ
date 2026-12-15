@@ -2,6 +2,7 @@
 #import "@rookery/search:0.2.0": search-modal
 #import "@rheo/feeds:0.1.1": feeds-modal, mail-icon
 #import "@rheo/contents-panel:0.2.2": contents
+#import "/content/_lib/post.typ": rail
 
 // Rookery's theme, set from the tokens in `style.css` so posts, the list of
 // posts and the contents panel match the rest of the site.
@@ -16,23 +17,34 @@
   label-size: "14px",
 )
 
+// Citations, `@key`, draw from `content/references.bib` (export it from
+// Zotero, or write BibTeX by hand). Typst refuses an empty bibliography, so
+// none is loaded until the file has an entry.
+#let BIB = read("/content/references.bib")
+#let BIBLIOGRAPHY = if BIB.trim() == "" { none } else {
+  arguments(bytes(BIB), style: "chicago-notes")
+}
+
 #let SITE = "Andrew Tran"
 #let EMAIL = "hi@drewtran.com"
 #let WEEKNOTES = "https://weeknotes.drewtran.com"
 
 #let subscribe-mail = "mailto:" + EMAIL + "?subject=subscribe"
 
-// Search and Subscribe. `feeds-modal` always offers the Atom feed, and
+// Search, Weeknotes and Subscribe, in that order. `feeds-modal` always offers the Atom feed, and
 // @rheo/feeds writes no `feed.xml` until there is a post; rookery likewise
 // writes no search index for an empty rookery. Until the first post, the
 // header offers email alone rather than links to missing files.
 #let header-actions() = context {
+  let weeknotes = link(WEEKNOTES)[Weeknotes]
   if ideas(tagged: "post", body: false).len() == 0 {
+    weeknotes
     html.elem("span", attrs: (class: "site-subscribe"))[
       #link(subscribe-mail)[Subscribe]
     ]
   } else {
     search-modal(placeholder: "Search posts")
+    weeknotes
     feeds-modal(
       icon-size: 14,
       feed-desc: [Pull each new post into an #link("https://aboutfeeds.com")[RSS/Atom reader].],
@@ -50,10 +62,7 @@
 
 #let site-header() = html.elem("header", attrs: (class: "site-header"))[
   #html.elem("h1", attrs: (class: "site-title"), link(label("index"))[#SITE])
-  #html.elem("div", attrs: (class: "site-actions"))[
-    #link(WEEKNOTES)[Weeknotes]
-    #header-actions()
-  ]
+  #html.elem("div", attrs: (class: "site-actions"), header-actions())
 ]
 
 #let site-footer() = html.elem("footer", attrs: (class: "site-footer"))[
@@ -87,8 +96,11 @@
   show: chrome
   // A post's own page gets the same contents panel as its vertebra.
   if "post" in note.at("tags", default: (:)) {
-    show: contents.with(levels: (2,), title: note.title)
-    doc
+    // In one block with the note, so the rail can float (see `rail`).
+    html.elem("div", attrs: (class: "note-layout"))[
+      #show: contents.with(separator: idea, title: note.title, stack: rail)
+      #doc
+    ]
   } else {
     doc
   }
@@ -98,6 +110,18 @@
   show: rookery.with(
     theme: THEME,
     idea-page-template: idea-page,
+    // Footnotes and citations sit in the margin beside the line that cites
+    // them, as on weeknotes.drewtran.com. Under "notes" a citation becomes a
+    // margin note holding its full reference. Below 769px they fall back to
+    // a block under the post.
+    footnotes: "horizontal",
+    citations: "notes",
+    bibliography: BIBLIOGRAPHY,
+    // The margin notes already give each reference in full.
+    display-bibliography: false,
+    // Every note keeps a right rail, notes or not, because the contents panel
+    // sits in it: without one, text runs under the panel.
+    display-right-gutter: true,
     // The homepage already lists every post.
     index-page: false,
   )
