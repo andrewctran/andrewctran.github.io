@@ -5,6 +5,7 @@
 :root {
     --font: sans-serif;
     --size: 14px;
+    --title-size: 20px;
     --leading: 1.4em;
 
     --ink: #000;
@@ -33,10 +34,15 @@
    Base
    ============================================ */
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+/* Layered, so that the packages' own layered rules (the search and subscribe
+   dialogs' margins and padding) still beat it: an unlayered rule outranks
+   every layered one, whatever its specificity. */
+@layer reset {
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
 }
 
 ul,
@@ -124,6 +130,336 @@ pre {
     gap: 0.5em 1em;
     margin-top: auto;
     padding-top: 1em;
+}
+
+/* Search and Subscribe, side by side at the right of the header. */
+.site-actions {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+}
+
+.site-actions .rookery-search-trigger,
+.site-actions .subscribe-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--link);
+    opacity: 1;
+    cursor: pointer;
+}
+
+.site-actions .rookery-search-trigger:hover,
+.site-actions .subscribe-btn:hover {
+    text-decoration: underline;
+}
+
+.site-actions .rookery-search-key {
+    border: var(--line) solid var(--box-border);
+    padding: 0 4px;
+    color: var(--muted);
+}
+
+/* The dialogs keep the page's single type size and flat boxes. */
+:root {
+    --rookery-search-modal-font-size: var(--size);
+    --rookery-search-radius: 0;
+    --rookery-search-border: var(--box-border);
+    --rookery-search-selected: var(--box-side);
+    --rookery-search-hover: var(--box-side);
+    --rookery-search-tag-radius: 0;
+    --rookery-search-tag-bg: var(--box-side);
+    --rookery-search-tag-color: var(--ink);
+    --feeds-modal-shadow: none;
+    --feeds-modal-border: var(--box-border);
+    --feeds-modal-accent: var(--box-border);
+    --feeds-modal-hover: var(--box-side);
+    --idea-tag-bg: var(--box-side);
+    --idea-tag-color: var(--ink);
+    --idea-tag-radius: 0;
+}
+
+/* The search dialog sets its own smaller sizes (9px text, an 8px hint)
+   inside a dialog the single-size rule at the end of this file never reaches.
+   Its results list also gets two fifths of the width; here the list and the
+   preview share it evenly. */
+.rookery-search-modal,
+.rookery-search-modal * {
+    font-family: var(--font) !important;
+    font-size: var(--size) !important;
+    line-height: var(--leading) !important;
+}
+
+.rookery-search-modal .rookery-search-panes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+}
+
+/* Results line up with the input and the preview, 14px in from the edge. */
+.rookery-search-modal .rookery-search-row {
+    padding: 6px var(--box-pad-x) !important;
+}
+
+.subscribe-dialog,
+.subscribe-option {
+    border-radius: 0 !important;
+}
+
+.subscribe-dialog {
+    border: var(--line) solid var(--box-border) !important;
+}
+
+/* The reset also clears the browser's own `margin: auto` that centers a modal
+   dialog. Below 600px the feeds package docks this one to the bottom edge. */
+@media (min-width: 601px) {
+    .subscribe-dialog {
+        margin: auto;
+    }
+}
+
+/* ============================================
+   Lists of notes
+   ============================================ */
+
+/* The filter box and its pills, above the list of posts. */
+.idea-window-filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1em;
+}
+
+.idea-window-filter-controls input {
+    flex: 1 0 100%;
+    padding: 4px 8px;
+    border: var(--line) solid var(--box-border);
+    border-radius: 0;
+    background: var(--paper);
+}
+
+.idea-window-filter-controls .idea-tag {
+    padding: 0 6px;
+    border: var(--line) solid var(--box-border);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.idea-window-filter-controls .idea-tag[aria-pressed="true"] {
+    background: var(--box-side);
+}
+
+.idea-page-list figure,
+.page-main figure {
+    margin: 0;
+}
+
+
+/* The contents panel beside a post or week, drawn as one of the site's
+   boxes: a lavender side box with a 1px border, square corners, a bold
+   heading, blue links and muted numbers. Set on `.rheo-stack` and its rookery
+   variant, because the package redeclares its colours on
+   `.rheo-panel-rookery` from rookery's own theme. */
+.rheo-stack,
+.rheo-stack.rheo-panel-rookery {
+    --rheo-panel-accent: var(--box-border);
+    --rheo-panel-rule: var(--box-border);
+    --rheo-panel-rule-width: var(--line);
+    --rheo-panel-title-fg: var(--ink);
+    --rheo-panel-surface: var(--box-side);
+    --rheo-panel-hat-surface: var(--box-side);
+    --rheo-panel-font-size: var(--size);
+    --rheo-contents-accent: var(--link);
+    --rheo-contents-fg: var(--link);
+    --rheo-contents-num-fg: var(--muted);
+    --rheo-contents-rule: var(--box-border);
+    --rheo-contents-fill: rgba(255, 255, 255, 0.7);
+    --rheo-contents-page-fill: rgba(255, 255, 255, 0.7);
+    --rheo-contents-radius: 0;
+}
+
+.rheo-stack,
+.rheo-stack * {
+    font-family: var(--font) !important;
+    font-size: var(--size) !important;
+    line-height: var(--leading) !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+.rheo-stack .rheo-panel-header {
+    background: var(--box-side) !important;
+}
+
+/* One line, like a side box's heading: a long title ends in an ellipsis
+   rather than overflowing the panel's fixed-height heading strip. */
+.rheo-stack .rheo-panel-title {
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.rheo-stack .rheo-contents-link a {
+    text-decoration: none;
+}
+
+.rheo-stack .rheo-contents-link a:hover {
+    text-decoration: underline;
+}
+
+/* A week's or a post's sections, on its own page (`.week-body`, `.post-body`)
+   and on its minted copy (`.idea-page-body`): the heading and its permalink share one line,
+   title first, as `Dissertation [idea:26w51-dissertation]`. The same
+   rules are in both sites' stylesheets. Rookery draws the
+   permalink as a tab lifted above the heading, with a tick at its corner;
+   here it is an ordinary muted span beside it. */
+:is(.week-body, .post-body) .idea-box .idea-box > .idea-head,
+.idea-page-body > .idea-box > .idea-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.5em;
+}
+
+:is(.week-body, .post-body) .idea-box .idea-box > .idea-head > .idea-tab,
+.idea-page-body > .idea-box > .idea-head > .idea-tab {
+    order: 2;
+    width: auto;
+    margin: 0;
+}
+
+:is(.week-body, .post-body) .idea-box .idea-box > .idea-head > .idea-tab::before,
+.idea-page-body > .idea-box > .idea-head > .idea-tab::before {
+    display: none;
+}
+
+:is(.week-body, .post-body) .idea-box .idea-box > .idea-head > .idea,
+.idea-page-body > .idea-box > .idea-head > .idea {
+    order: 1;
+    margin-top: 0;
+}
+
+/* Each section is bracketed: a tick at the middle of its title line, a rule
+   down its left side, and a tick closing it at the bottom, like `[`. The
+   three are background layers in place of rookery's straight rule; the
+   top one sits half a line (0.7em of 1.4em) below the box's top edge. */
+:is(.week-body, .post-body) .idea-box .idea-box,
+.idea-page-body > .idea-box {
+    --bracket-top: calc(var(--leading) / 2);
+    --bracket-tick: 6px;
+    background-image:
+        linear-gradient(var(--box-border), var(--box-border)),
+        linear-gradient(var(--box-border), var(--box-border)),
+        linear-gradient(var(--box-border), var(--box-border)) !important;
+    background-size:
+        var(--line) calc(100% - var(--bracket-top)),
+        var(--bracket-tick) var(--line),
+        var(--bracket-tick) var(--line) !important;
+    background-position:
+        left 0 top var(--bracket-top),
+        left 0 top var(--bracket-top),
+        left 0 bottom 0 !important;
+    background-repeat: no-repeat !important;
+    padding-left: 12px !important;
+}
+
+/* A paragraph's worth of space between sections. On the week's own page
+   each section is an idea wrapped in a <figure>; on the minted page it is a
+   bare box. */
+:is(.week-body, .post-body) .idea-box figure:has(> .idea-box),
+.idea-page-body > .idea-box + div,
+.idea-page-body > .idea-box ~ .idea-box {
+    margin-top: var(--paragraph-gap);
+}
+
+:is(.week-body, .post-body) .idea-box figure:has(> .idea-box) {
+    padding-top: 0;
+}
+
+/* Footnotes and citations in the margin. A note's marker is the one piece of
+   text smaller than 14px, and it must not open up the line it sits on. As
+   specific as the single-size rule at the end of this file, which it
+   overrides. */
+body [data-rookery] sup.idea-fn-ref,
+body [data-rookery] sup.idea-fn-ref * {
+    font-size: 10px !important;
+    line-height: 0 !important;
+}
+
+/* A note in the margin splits its card into a text column and a gutter, and
+   the card's hat (permalink, tags and date) narrows with it. Let the tags wrap
+   rather than truncate. */
+.idea-tab {
+    flex-wrap: wrap;
+}
+
+.idea-tab > .idea-tag,
+.idea-tab > .idea-label {
+    flex-shrink: 0;
+    max-width: none !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+}
+
+/* The right rail: the contents panel at the top, sticky, with the margin
+   notes below it. It pins a line's height below the top of the window. */
+:root {
+    --idea-gutter-top: 1em;
+    --idea-gutter-background: var(--paper);
+}
+
+/* A week's or post's title row: the title, then its permalink and tags, with
+   the date at the right end, on one line. On the note's own page the head
+   sits in its first card (`.week-body`, `.post-body`); on its minted copy it
+   is the first block of `.note-layout`.
+
+   The title is the one piece of text on the site larger than 14px: 20px, to
+   head the page. `body` and `[data-rookery]` in each selector outrank the
+   single-size rule at the end of this file. */
+body :is(.note-layout > [data-rookery="head"], .week-body > figure > [data-rookery="box"] > [data-rookery="head"], .post-body > figure > [data-rookery="box"] > [data-rookery="head"]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.6em;
+    margin-bottom: 0.6em;
+    /* Rookery pads a minted page's head by the rail's whole width, but the
+       head already narrows beside the floated rail, so that counts the rail
+       twice and squeezes the row. Only the gap between text and rail is kept.
+       `!important` because rookery's rule is behind a `:root:has(..)`
+       selector no plain one outranks. */
+    padding-right: var(--idea-sidenote-gap, 1.5rem) !important;
+}
+
+body :is(.note-layout > [data-rookery="head"], .week-body > figure > [data-rookery="box"] > [data-rookery="head"], .post-body > figure > [data-rookery="box"] > [data-rookery="head"]) > [data-rookery="idea"] {
+    order: 1;
+    margin: 0;
+}
+
+body :is(.note-layout > [data-rookery="head"], .week-body > figure > [data-rookery="box"] > [data-rookery="head"], .post-body > figure > [data-rookery="box"] > [data-rookery="head"]) > [data-rookery="idea"],
+body :is(.note-layout > [data-rookery="head"], .week-body > figure > [data-rookery="box"] > [data-rookery="head"], .post-body > figure > [data-rookery="box"] > [data-rookery="head"]) > [data-rookery="idea"] * {
+    font-size: var(--title-size) !important;
+    line-height: 1.3 !important;
+}
+
+body :is(.note-layout > [data-rookery="head"], .week-body > figure > [data-rookery="box"] > [data-rookery="head"], .post-body > figure > [data-rookery="box"] > [data-rookery="head"]) > [data-rookery="tab"] {
+    order: 2;
+    flex: 1 1 auto;
+    align-items: baseline;
+    width: auto;
+    margin: 0;
+}
+
+body :is(.note-layout > [data-rookery="head"], .week-body > figure > [data-rookery="box"] > [data-rookery="head"], .post-body > figure > [data-rookery="box"] > [data-rookery="head"]) > [data-rookery="tab"]::before {
+    display: none;
+}
+
+body :is(.note-layout > [data-rookery="head"], .week-body > figure > [data-rookery="box"] > [data-rookery="head"], .post-body > figure > [data-rookery="box"] > [data-rookery="head"]) > [data-rookery="tab"] > [data-rookery="date"] {
+    margin-left: auto;
 }
 
 /* ============================================
