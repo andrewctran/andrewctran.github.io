@@ -33,10 +33,15 @@
    Base
    ============================================ */
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+/* Layered, so that the packages' own layered rules (the search and subscribe
+   dialogs' margins and padding) still beat it: an unlayered rule outranks
+   every layered one, whatever its specificity. */
+@layer reset {
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
 }
 
 ul,
@@ -124,6 +129,124 @@ pre {
     gap: 0.5em 1em;
     margin-top: auto;
     padding-top: 1em;
+}
+
+/* Search and Subscribe, side by side at the right of the header. */
+.site-actions {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+}
+
+.site-actions .rookery-search-trigger,
+.site-actions .subscribe-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--link);
+    opacity: 1;
+    cursor: pointer;
+}
+
+.site-actions .rookery-search-trigger:hover,
+.site-actions .subscribe-btn:hover {
+    text-decoration: underline;
+}
+
+.site-actions .rookery-search-key {
+    border: var(--line) solid var(--box-border);
+    padding: 0 4px;
+    color: var(--muted);
+}
+
+/* The dialogs keep the page's single type size and flat boxes. */
+:root {
+    --rookery-search-radius: 0;
+    --rookery-search-border: var(--box-border);
+    --rookery-search-selected: var(--box-side);
+    --rookery-search-hover: var(--box-side);
+    --rookery-search-tag-radius: 0;
+    --rookery-search-tag-bg: var(--box-side);
+    --rookery-search-tag-color: var(--ink);
+    --feeds-modal-shadow: none;
+    --feeds-modal-border: var(--box-border);
+    --feeds-modal-accent: var(--box-border);
+    --feeds-modal-hover: var(--box-side);
+    --idea-tag-bg: var(--box-side);
+    --idea-tag-color: var(--ink);
+    --idea-tag-radius: 0;
+}
+
+.subscribe-dialog,
+.subscribe-option {
+    border-radius: 0 !important;
+}
+
+.subscribe-dialog {
+    border: var(--line) solid var(--box-border) !important;
+}
+
+/* The reset also clears the browser's own `margin: auto` that centers a modal
+   dialog. Below 600px the feeds package docks this one to the bottom edge. */
+@media (min-width: 601px) {
+    .subscribe-dialog {
+        margin: auto;
+    }
+}
+
+/* ============================================
+   Lists of notes
+   ============================================ */
+
+/* The filter box and its pills, above the list of posts. */
+.idea-window-filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 1em;
+}
+
+.idea-window-filter-controls input {
+    flex: 1 0 100%;
+    padding: 4px 8px;
+    border: var(--line) solid var(--box-border);
+    border-radius: 0;
+    background: var(--paper);
+}
+
+.idea-window-filter-controls .idea-tag {
+    padding: 0 6px;
+    border: var(--line) solid var(--box-border);
+    border-radius: 0;
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.idea-window-filter-controls .idea-tag[aria-pressed="true"] {
+    background: var(--box-side);
+}
+
+.idea-page-list figure,
+.page-main figure {
+    margin: 0;
+}
+
+
+/* The contents panel beside a post or week, in the site's one face. */
+.rheo-stack,
+.rheo-stack * {
+    font-family: var(--font) !important;
+}
+
+/* Sections inside a post get the space a new paragraph gets. */
+.post-body h2,
+.post-body h3,
+.post-body h4 {
+    margin-top: var(--paragraph-gap);
 }
 
 /* ============================================

@@ -1,7 +1,10 @@
-#import "@rookery/core:0.1.0": rookery
+#import "@rookery/core:0.2.0": idea, ideas, rookery
+#import "@rookery/search:0.2.0": search-modal
+#import "@rheo/feeds:0.1.1": feeds-modal, mail-icon
+#import "@rheo/contents-panel:0.2.2": contents
 
-// Rookery's theme, set from the tokens in `style.css` so ideas and windows
-// match the rest of the site once there are posts.
+// Rookery's theme, set from the tokens in `style.css` so posts, the list of
+// posts and the contents panel match the rest of the site.
 #let THEME = (
   link-color: "rgba(230, 230, 250, 0.8)",
   fold-color: "rgba(230, 230, 250, 0.4)",
@@ -15,13 +18,41 @@
 
 #let SITE = "Andrew Tran"
 #let EMAIL = "hi@drewtran.com"
+#let WEEKNOTES = "https://weeknotes.drewtran.com"
+
+#let subscribe-mail = "mailto:" + EMAIL + "?subject=subscribe"
+
+// Search and Subscribe. `feeds-modal` always offers the Atom feed, and
+// @rheo/feeds writes no `feed.xml` until there is a post; rookery likewise
+// writes no search index for an empty rookery. Until the first post, the
+// header offers email alone rather than links to missing files.
+#let header-actions() = context {
+  if ideas(tagged: "post", body: false).len() == 0 {
+    html.elem("span", attrs: (class: "site-subscribe"))[
+      #link(subscribe-mail)[Subscribe]
+    ]
+  } else {
+    search-modal(placeholder: "Search posts")
+    feeds-modal(
+      icon-size: 14,
+      feed-desc: [Pull each new post into an #link("https://aboutfeeds.com")[RSS/Atom reader].],
+      options: (
+        (
+          icon: mail-icon(size: 14),
+          label: "Email",
+          href: subscribe-mail,
+          desc: [Email #strong[#EMAIL] with #strong[subscribe] in the subject line.],
+        ),
+      ),
+    )
+  }
+}
 
 #let site-header() = html.elem("header", attrs: (class: "site-header"))[
   #html.elem("h1", attrs: (class: "site-title"), link(label("index"))[#SITE])
-  // Once there are posts, `@rookery/search`'s
-  // `#search-modal(placeholder: "Search posts")` goes beside Subscribe.
-  #html.elem("span", attrs: (class: "site-subscribe"))[
-    #link("mailto:" + EMAIL + "?subject=subscribe")[Subscribe]
+  #html.elem("div", attrs: (class: "site-actions"))[
+    #link(WEEKNOTES)[Weeknotes]
+    #header-actions()
   ]
 ]
 
@@ -42,6 +73,8 @@
   context if target() == "html" { site-footer() }
 }
 
+// The chrome for the page rookery mints per idea, at `ideas/<name>.html`. A
+// named top-level binding, because rookery stores it document-wide.
 #let idea-page(id: none, note: (:), doc) = {
   let name = if note.len() == 0 {
     [Ideas]
@@ -52,11 +85,22 @@
   }
   set document(title: [#SITE - #name])
   show: chrome
-  doc
+  // A post's own page gets the same contents panel as its vertebra.
+  if "post" in note.at("tags", default: (:)) {
+    show: contents.with(levels: (2,))
+    doc
+  } else {
+    doc
+  }
 }
 
 #let template(doc) = {
-  show: rookery.with(theme: THEME, idea-page-template: idea-page)
+  show: rookery.with(
+    theme: THEME,
+    idea-page-template: idea-page,
+    // The homepage already lists every post.
+    index-page: false,
+  )
   show: chrome
   doc
 }

@@ -2,7 +2,7 @@
 
 The personal site of Andrew Tran, published at [drewtran.com](https://drewtran.com).
 
-The site is written in [Typst](https://typst.app) and compiled by [Rheo](https://rheo.ohrg.org), a static site engine, with [Rookery](https://rookery.ohrg.org) loaded for posts. GitHub Actions builds the site and deploys it to GitHub Pages on every push to `master`.
+The site is written in [Typst](https://typst.app) and compiled by [Rheo](https://rheo.ohrg.org), a static site engine, with [Rookery](https://rookery.ohrg.org) for posts, search and the Atom feed. It is the main blog, modeled on [www.ohrg.org](https://www.ohrg.org); the weekly research journal is a separate site, [weeknotes.drewtran.com](https://weeknotes.drewtran.com), built the same way from `andrewctran/weeknotes.drewtran.com`. GitHub Actions builds the site and deploys it to GitHub Pages on every push to `master`.
 
 ## Quick start
 
@@ -31,11 +31,14 @@ Run `bin/rheo` directly for anything else; it passes its arguments to Rheo, for 
 
 ```
 content/
-  index.typ            homepage, published as /index.html
+  index.typ            homepage: the list of posts, the side boxes and the feed
   design.typ           style guide, published as /design.html (linked from nowhere)
+  <post>.typ           one file per published post
+  drafts/              unpublished posts, in no spine, so never built
   _lib/
     prelude.typ        spliced into the top of every page
-    template.typ       header, footer, page titles and the Rookery theme
+    template.typ       header, footer, Search, Subscribe and the Rookery theme
+    post.typ           `post`: turns a post's file into a Rookery note
     components.typ     page-columns, notice, side-box, entity
 style.css              every style on the site
 rheo.toml              Rheo settings: content directory, stylesheet, PDF/EPUB spines, packages
@@ -48,7 +51,7 @@ CNAME                  the custom domain, copied into the build for GitHub Pages
 
 ## How a page is built
 
-Every `.typ` file in `content/` outside `_lib/` becomes a page, so `content/notes.typ` is published at `/notes.html`. Rheo splices `content/_lib/prelude.typ` into the top of each one. The prelude imports the components and Rookery's `idea`, `window`, `outline` and `footnote`, and wraps the page in `template`. So a page can call any component without importing it, and gets the header and footer automatically.
+Every `.typ` file in `content/` outside `_lib/` and `drafts/` becomes a page, so `content/notes.typ` is published at `/notes.html`. Rheo splices `content/_lib/prelude.typ` into the top of each one. The prelude imports the components, `post`, and Rookery's `idea`, `window`, `outline` and `footnote`, and wraps the page in `template`. So a page can call any component without importing it, and gets the header and footer automatically.
 
 A page sets its own title on its first line:
 
@@ -114,13 +117,36 @@ To add a component, define it in `components.typ` with a `context if target() ==
 
 ## Posts
 
-There are no posts yet. The homepage shows a `notice` in the main column where the list of posts will go. Rookery is already loaded and themed for writing them; see the [Rookery documentation](https://rookery.ohrg.org) for how ideas and windows work. A comment in `site-header` in `template.typ` marks where `@rookery/search`'s search modal goes once there is something to search.
+A post is a file at the root of `content/`. It must not go in a subfolder, because Rheo would publish an index page for the folder:
+
+```typst
+#set document(
+  title: "My writing and development setup",
+  date: datetime(year: 2026, month: 12, day: 14),
+  keywords: ("systems",),
+)
+#show: post.with(<writing-and-development-setup>)
+
+Opening paragraph.
+
+== Writing
+
+...
+```
+
+- **`keywords`** are the post's topics. The homepage turns every topic into a filter pill, and the Atom feed uses them as categories. Every post is also tagged `post`.
+- **The post** is the Rookery note `idea:<name>`, published at `/ideas/<name>.html` (which the homepage links to) and at `/<name>.html` (which the feed links to). Both pages carry a contents panel listing the post's `==` sections.
+- **The date** is what makes a page a post to the feed: the feed takes every page in the spine that sets one. The homepage and the style guide set none.
+
+**Drafts** live in `content/drafts/`, which is excluded from the HTML, PDF and EPUB spines, so a draft is never built or deployed. To publish one, move it up to `content/` and set its `date` to that day. The first post, `drafts/writing-and-development-setup.typ`, is waiting there as a skeleton.
+
+Until the first post is published, the homepage shows a "Nothing published yet" notice, and the header's Subscribe is a plain email link. Rookery writes no search index and `@rheo/feeds` writes no `feed.xml` for a site with no posts, so search and the Atom feed appear in the header with the first post.
 
 ## PDF and EPUB
 
 `just print` compiles every page in the spine into one PDF and one EPUB titled "Andrew Tran". The style guide is left out through the `exclude` lists under `[pdf.spine]` and `[epub.spine]` in `rheo.toml`.
 
-These format-level lists replace the top-level `[spine] exclude` rather than adding to it. That's why each repeats `_lib/**`: without it the PDF build pulls in the helper files and fails. If you add a page that shouldn't be printed, add it to both lists.
+These format-level lists replace the top-level `[spine] exclude` rather than adding to it. That's why each repeats `_lib/**` and `drafts/**`: without the first the PDF build pulls in the helper files and fails, and without the second drafts would be printed. If you add a page that shouldn't be printed, add it to both lists.
 
 ## Deployment
 
@@ -128,6 +154,16 @@ These format-level lists replace the top-level `[spine] exclude` rather than add
 
 `build.sh` deletes `build/html` before compiling, because Rheo never removes files it didn't write, and a deleted page or asset would otherwise linger. Rheo publishes only the pages, the one stylesheet named in `rheo.toml` and its package assets. Anything else the site needs has to be copied in by `build.sh`, as `CNAME` is.
 
-## Upgrading Rheo
+## Packages and upgrading
 
-Change `version` in `rheo.toml`. `bin/rheo` downloads the new release on its next run, and CI picks it up because its cache key is a hash of `rheo.toml`.
+Every package is downloaded from GitHub, never from releases.ohrg.org, where the newer versions are published. `rheo.toml` pins them:
+
+| Package | Version | Source |
+| --- | --- | --- |
+| Rheo | 0.6.4 | GitHub releases of `freecomputinglab/rheo` (`bin/rheo`) |
+| `@rookery/core`, `@rookery/search` | 0.2.0 | the `freecomputinglab/rookery` git tree, pinned to a commit |
+| `@rheo/feeds`, `@rheo/contents-panel` | 0.1.1, 0.2.2 | GitHub releases of `freecomputinglab/rheo-packages` |
+
+Rheo's built-in source for `@rheo` packages is not GitHub, which is why `rheo.toml` sets `[packages.rheo]`. weeknotes.drewtran.com pins the same versions, and the two sites should be upgraded together.
+
+To upgrade Rheo, change `version` in `rheo.toml`. `bin/rheo` downloads the new release on its next run, and CI picks it up because its cache key is a hash of `rheo.toml`. To upgrade a package, change the `rev` or the version in its `@...:x.y.z` imports, and check its `min_version` in `typst.toml` against the Rheo version.
